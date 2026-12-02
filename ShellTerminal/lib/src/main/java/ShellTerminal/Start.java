@@ -8,40 +8,12 @@ import java.nio.file.Paths;
 
 public class Start {
 	static ShellScreen s = new ShellScreen();
-	private String filePath;
-	private String[] paths;
-	private File directory;
-	private List<String> listofCurrentPath = new LinkedList<String>();
+	static DirectoryManagement dir;
 	
-	void setDefaultPath() {
-		directory = new File(" ");
-		filePath = System.getenv("PATH");
-		paths = filePath.split(":");
-	}
-	
-	void setEachPathinList() {
-		for (int j = 0; j < paths.length;j++) {
-			listofCurrentPath.add(paths[j]);
-		}
-	}
-	List<String> getListofCurrentPath() {
-		return listofCurrentPath;
-	}
-	void setListofCurrentPath(List<String> listofCurrentPath) {
-		this.listofCurrentPath = listofCurrentPath;
-	}
-	File getDirectory() {
-		return directory;
-	}
-	String getPath() {
-		return filePath;
-	}
 	public static void main(String[] args) {
-		Start con = new Start();
-		con.setDefaultPath();
-		con.setEachPathinList();
+		dir = new DirectoryManagement();
 		System.out.println("Running Shell");
-	
+		dir.defaultSetup();
 		ShellScreen s = new ShellScreen(800,600,"Shell Terminal");
 		
     }
@@ -51,5 +23,28 @@ public class Start {
 	void addLineCounter() {
 		s.addNumberLineCounter();
 		s.addlineTerminalField();
+	}
+	Path getDirectory() {
+		return dir.getDirectory();
+	}
+	String[] getPathDirectory() {
+		return dir.getPath();
+	}
+	public void changeDirectory(String pathsInput) {
+		Path currentPath = dir.getDirectory();
+	    Path newPath = currentPath.resolve(pathsInput).toAbsolutePath().normalize();
+	    File newDir = newPath.toFile();
+	    
+	     if (newDir.exists()) {
+	    	 dir.setNewPath(newPath);
+	    	 returnResultToPrompt(newDir + " Has been setted as current directory."); 
+	     }
+	     else {
+		     returnResultToPrompt(newDir + ": no such file or directory."); 
+	     }
+	     
+	}
+	 String getfullPath() {
+		 return dir.getFullPath();
 	}
 }

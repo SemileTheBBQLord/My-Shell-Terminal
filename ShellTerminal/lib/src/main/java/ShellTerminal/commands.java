@@ -1,6 +1,8 @@
 package ShellTerminal;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -8,11 +10,12 @@ public class commands {
 	private List<String> RestofPrompts;
 	private String id = "||";
 	private Start shellPath = new Start();
+	DirectoryManagement directory = new DirectoryManagement();
 	void setlistofprompts(List<String> inputtedPrompt) {
 		RestofPrompts = inputtedPrompt;
 	}
 	
-	void start(String input) {
+	void start(String input) throws IOException {
 		switch (input) {
 		case "echo":
 			echoCommand();
@@ -24,8 +27,10 @@ public class commands {
 			exitConsole();
 		case "cd":
 			cdCommand();
+			break;
 		case "pwd":
 			pwdCommand();
+			break;
 		default:
 			break;
 		}
@@ -73,6 +78,10 @@ public class commands {
 						shellPath.returnResultToPrompt("cd is a built-in command");
 						RestofPrompts.remove(typePos);
 						continue;
+					case "pwd":
+						shellPath.returnResultToPrompt("pwd is a built-in command");
+						RestofPrompts.remove(typePos);
+						continue;
 					default:
 						isLocatableAndExecutableFile(in);
 						RestofPrompts.remove(typePos);
@@ -92,41 +101,49 @@ public class commands {
 		RestofPrompts.clear();
 	}
 	void isLocatableAndExecutableFile(String fileToBeFound){
-		List<String> p = new LinkedList<String>();
-		p = shellPath.getListofCurrentPath();
-		boolean foundFile = false;
-		
-		for (int i = 0; i < p.size();i++) {
-			String part = p.get(i);
-			if (new File(part + "/" + fileToBeFound).exists() && new File(part + "/" + fileToBeFound).canExecute()) {
-				System.out.println(fileToBeFound + " is " + part + "/" + fileToBeFound);
-		        foundFile = true;
-		        break;
+		File exe = new File(fileToBeFound);
+		String[] currentPath = shellPath.getPathDirectory();
+		String fullPath = shellPath.getfullPath();
+		File fileToBeExecuted;
+		for (String o : currentPath) {
+			fileToBeExecuted = new File(o + "\\\\" + exe);
+			if (fileToBeExecuted.exists() && fileToBeExecuted.canExecute()) {
+				shellPath.returnResultToPrompt(fileToBeFound + " exists as a Path.");
 			}
-			
 		}
-		if (!foundFile) {
-			System.out.println(fileToBeFound + ": not found");
+		
+		fileToBeExecuted = new File(fullPath + "\\\\" + exe);
+		if (fileToBeExecuted.exists() && fileToBeExecuted.canExecute() == true) {
+			shellPath.returnResultToPrompt(fileToBeFound + " exists and executable in current directory.");
+		}
+		else {
+			shellPath.returnResultToPrompt(fileToBeFound + " : not found");
 		}
 		
 	}
-	void cdCommand() {
+	void cdCommand() throws IOException {
 		int intas = 0;
+		shellPath.addLineCounter();
 		while (intas < RestofPrompts.size()) {
 			if (RestofPrompts.get(intas).contentEquals(id)) {
 				RestofPrompts.remove(intas);
 				break;
 			}
 			else {
-				//shellPath.setDirectory(RestofPrompts.get(intas));
+				shellPath.changeDirectory(RestofPrompts.get(intas));
 				RestofPrompts.remove(intas);
 			}
 		}
-		System.out.println();
 		
+		shellPath.returnResultToPrompt("\n");
 	}
 	void pwdCommand() {
-		String currentPath = shellPath.getPath(); 
-		System.out.println(currentPath);
+		shellPath.addLineCounter();
+		
+		Path currentPath = shellPath.getDirectory(); 
+		String path = currentPath.toString();
+		
+		shellPath.returnResultToPrompt(path);
+		shellPath.returnResultToPrompt("\n");
 	}
 }
