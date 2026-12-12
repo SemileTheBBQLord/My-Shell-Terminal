@@ -7,48 +7,37 @@ import java.util.LinkedList;
 import java.util.List;
 //for getting and changing directories
 public class DirectoryManagement {
+	static Path path;
+	static String filePath;
+	static String[] pathsArray;
+	static File directory;
+	static List<String> listofCurrentPath = new LinkedList<String>();
 	
-	private String filePath;
-	private String[] paths;
-	private File directory;
-	private List<String> listofCurrentPath = new LinkedList<String>();
-	
-	void setDefaultPath() {
-		directory = new File(" ");
-		filePath = System.getenv("PATH");
-		paths = filePath.split(":");
-	}
-	
-	void setEachPathinList() {
-		for (int j = 0; j < paths.length;j++) {
-			listofCurrentPath.add(paths[j]);
-		}
-	}
 	List<String> getListofCurrentPath() {
 		return listofCurrentPath;
 	}
-	void setListofCurrentPath(List<String> listofCurrentPath) {
-		this.listofCurrentPath = listofCurrentPath;
+	Path getDirectory() {
+		return path;
 	}
-	File getDirectory() {
-		return directory;
+	String[] getPath() {
+		return pathsArray;
 	}
-	String getPath() {
+
+	String getFullPath() {
 		return filePath;
 	}
-	/*
-	void setDirectory(String input) {
-		this.newDirectory = directory;
-		Path newPath = Paths.get(newDirectory.getPath());
-		Path s = newPath.resolve(input).toAbsolutePath().normalize();
-		this.newDirectory = s.toFile();
-		
-		if (directory.isDirectory()) {
-			this.directory = newDirectory;
-		}
-		else {
-			System.out.println(newDirectory + ": No such file or directory");
-		}
+
+	void setNewPath(Path newPath) {
+		path = newPath;
+		filePath = path.toString();
+		pathsArray = filePath.split("\\\\");
 	}
-	*/	
+
+	void defaultSetup() {
+		path = Paths.get("").toAbsolutePath();
+		filePath = path.toString();
+		pathsArray = filePath.split("\\\\");
+		
+		
+	}	
 }

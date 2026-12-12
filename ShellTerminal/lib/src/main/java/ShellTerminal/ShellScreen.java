@@ -21,6 +21,7 @@ public class ShellScreen extends JFrame implements KeyListener {
 		setTerminalAreaAndItsProperties(title);
 		setTitle(title);
 		setSize(width, height);
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null); // Center on screen
 		
 	    add(scroll, BorderLayout.CENTER);
@@ -74,10 +75,15 @@ public class ShellScreen extends JFrame implements KeyListener {
 		String keyInput = KeyEvent.getKeyText(e.getKeyCode());
 		if (keyInput.contentEquals("Enter")) {
 			
-			readText();
+			try {
+				readText();
+			} catch (IOException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
 		}
     }
-	void readText() {
+	void readText() throws IOException {
 		
 		    String lines = terminalTextField.getText();
 		    terminalArea.append(lines + "\n");
@@ -91,13 +97,12 @@ public class ShellScreen extends JFrame implements KeyListener {
 	void setInput(String inputLine) {
 		inputString = inputLine;
 	}
-	void readPrompt() {
+	void readPrompt() throws IOException {
 		commandList command = new commandList();
-		String prompt = inputString;
+		String prompt = inputString.trim();
 		String[] listOfWords = prompt.split("\\s+");
 		command.setcommand(listOfWords);
 		command.start();
-		System.out.println(terminalArea.getColumns());
 	}
 	void enterResult(String result) {
 		terminalArea.append(result);

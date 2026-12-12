@@ -1,5 +1,6 @@
 package ShellTerminal;
 import java.util.List;
+import java.io.IOException;
 import java.util.LinkedList;
 
 public class commandList {
@@ -13,7 +14,7 @@ public class commandList {
 			list.add(input[j]);
 		}
 	}
-	void start() {
+	void start() throws IOException {
 		String id = "||";
 		for (int pos = 0;pos < list.size();pos++) {
 			String check = list.get(pos);
@@ -43,7 +44,7 @@ public class commandList {
 	void addCommand(String command) {
 		commandsToBePerformed.add(command);
 	}
-	void performCommand() {
+	void performCommand() throws IOException {
 		commands take = new commands();
 		take.setlistofprompts(prompts);
 			for (int m = 0; m < commandsToBePerformed.size(); m++) {
